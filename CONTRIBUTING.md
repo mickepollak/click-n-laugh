@@ -46,14 +46,16 @@ Comment on your issue if anything is unclear.
 
 ## How the game works
 
-- After a random wait, the box shows a **click target** (green) or a **trap** (red, 30% of the time).
+- After a random wait, the box shows a **click target** (green) or a **trap** (30% of the time):
+  a random meme from the [Imgflip API](https://imgflip.com/api), or plain red if the memes can't load.
 - **+1 point** for clicking green within the level's time limit (easy 1.5 s, medium 1 s, hard 0.6 s),
   and **+1 point** for *not* clicking a trap for 1 second.
 - A **miss** is clicking too early, clicking a trap, or being too slow on green.
   **5 misses = game over.** Misses never take points away.
 - The game shows its own live score, misses and best reaction time under the box.
   The reaction time is just a fun side stat. It is **not** sent to the scoreboard.
-- The colours will be replaced with funny pictures later (the lists at the top of `ReactionTest.jsx`).
+- The memes are fetched once when the game loads (`fetchMemeUrls` in `ReactionTest.jsx`), and
+  `pickRandom` picks one for each round. It is preloaded during the wait, so it shows instantly.
 
 ## The agreed interface
 
