@@ -8,6 +8,8 @@
 - [ ] Part 2 – Results & stats (`feat/results-stats`)
 - [ ] Part 3 – Theme & layout (`feat/theme`)
 - [ ] Part 4 – Settings (`feat/settings`)
+- [ ] Part 5 – Home page & routes (`homePageWithRoutes`)
+- [ ] Part 6 – Result animation (`feat/result-animation`)
 - [ ] Docs / other
 
 ## How I tested it
