@@ -12,7 +12,7 @@ function loadBestTime() {
   return saved === null ? null : Number(saved);
 }
 
-function ReactionTest({ onGameOver = () => {} }) {
+function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, onGameOver = () => {} }) {
   const [state, setState] = useState("idle");
   const [result, setResult] = useState(null);
   const [color, setColor] = useState(null);
@@ -59,7 +59,7 @@ function ReactionTest({ onGameOver = () => {} }) {
     setState("waiting");
     setResult(null);
 
-    const delay = 1000 + Math.random() * 3000;
+    const delay = minDelayMs + Math.random() * (maxDelayMs - minDelayMs);
 
     timeout.current = setTimeout(showTarget, delay);
   }
