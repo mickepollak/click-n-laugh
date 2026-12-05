@@ -4,74 +4,96 @@ import pickRandom from "../utils/pickRandom";
 const CLICK_COLORS = ["green"];
 const TRAP_COLORS = ["red"];
 const TRAP_CHANCE = 0.3;
-const TRAP_WAIT_MS = 1000;
+const TARGET_TIME_MS = 1000;
+const MAX_MISSES = 5;
 
-function changeScore(amount) {
-  const score = Number(localStorage.getItem("score"));
-  localStorage.setItem("score", score + amount);
+function loadBestTime() {
+  const saved = localStorage.getItem("bestTime");
+  return saved === null ? null : Number(saved);
 }
 
-function saveBestTime(reactionTime) {
-  const bestTime = localStorage.getItem("bestTime");
-  if (bestTime === null || reactionTime < Number(bestTime)) {
-    localStorage.setItem("bestTime", reactionTime);
-  }
-}
-
-function ReactionTest() {
+function ReactionTest({ onGameOver = () => {} }) {
   const [state, setState] = useState("idle");
   const [result, setResult] = useState(null);
   const [color, setColor] = useState(null);
+  const [score, setScore] = useState(0);
+  const [misses, setMisses] = useState(0);
+  const [bestTime, setBestTime] = useState(loadBestTime());
 
   const startTime = useRef(null);
   const timeout = useRef(null);
 
-  function trapSurvived() {
-    changeScore(1);
+  function addPoint(message) {
+    setScore(score + 1);
     setState("done");
-    setResult("You didn't click! +1");
+    setResult(message);
+  }
+
+  function addMiss(message) {
+    const newMisses = misses + 1;
+    setMisses(newMisses);
+    setResult(message);
+
+    if (newMisses >= MAX_MISSES) {
+      setState("gameover");
+      onGameOver(score);
+    } else {
+      setState("done");
+    }
   }
 
   function showTarget() {
     if (Math.random() < TRAP_CHANCE) {
       setColor(pickRandom(TRAP_COLORS));
       setState("trap");
-      timeout.current = setTimeout(trapSurvived, TRAP_WAIT_MS);
+      timeout.current = setTimeout(() => addPoint("You didn't click the trap!"), TARGET_TIME_MS);
     } else {
       setColor(pickRandom(CLICK_COLORS));
-      startTime.current = performance.now();
       setState("click");
+      startTime.current = performance.now();
+      timeout.current = setTimeout(() => addMiss("Too slow!"), TARGET_TIME_MS);
     }
+  }
+
+  function startRound() {
+    setState("waiting");
+    setResult(null);
+
+    const delay = 1000 + Math.random() * 3000;
+
+    timeout.current = setTimeout(showTarget, delay);
   }
 
   function handleClick() {
     if (state === "idle" || state === "done") {
-      setState("waiting");
-      setResult(null);
+      startRound();
 
-      const delay = 1000 + Math.random() * 3000;
-
-      timeout.current = setTimeout(showTarget, delay);
+    } else if (state === "gameover") {
+      setScore(0);
+      setMisses(0);
+      startRound();
 
     } else if (state === "waiting") {
       clearTimeout(timeout.current);
-      setState("done");
-      setResult("Too early!");
+      addMiss("Too early!");
 
     } else if (state === "click") {
+      clearTimeout(timeout.current);
       const reactionTime = Math.round(
         performance.now() - startTime.current
       );
 
-      saveBestTime(reactionTime);
-      setState("done");
-      setResult(`${reactionTime} ms`);
+      if (bestTime === null || reactionTime < bestTime) {
+        localStorage.setItem("bestTime", reactionTime);
+        setBestTime(reactionTime);
+        addPoint(`${reactionTime} ms - New best!`);
+      } else {
+        addPoint(`${reactionTime} ms!`);
+      }
 
     } else if (state === "trap") {
       clearTimeout(timeout.current);
-      changeScore(-1);
-      setState("done");
-      setResult("Trap! -1");
+      addMiss("You clicked the trap!");
     }
   }
 
@@ -80,27 +102,31 @@ function ReactionTest() {
     waiting: "#444",
     click: color,
     trap: color,
-    done: "#444"
+    done: "#444",
+    gameover: "#444"
   };
 
   return (
-    <div className="reaction-tester"
-      onClick={handleClick}
-      style={{
-        background: background[state],
-        color: "white",
-      }}
-    >
-      {state === "idle" && "Click to start"}
-      {state === "waiting" && "Wait for green..."}
-      {state === "click" && "CLICK NOW!"}
-      {state === "trap" && "DON'T CLICK!"}
-      {state === "done" && (
-        result === "Too early!"
-          ? "Too early! Click to retry."
-          : `${result} - Click to retry`
-      )}
-    </div>
+    <>
+      <div className="reaction-tester"
+        onClick={handleClick}
+        style={{
+          background: background[state],
+          color: "white",
+        }}
+      >
+        {state === "idle" && "Click to start"}
+        {state === "waiting" && "Wait for green..."}
+        {state === "click" && "CLICK NOW!"}
+        {state === "trap" && "DON'T CLICK!"}
+        {state === "done" && `${result} Click to retry.`}
+        {state === "gameover" && `${result} Game over! Score: ${score}. Click to play again.`}
+      </div>
+
+      <p>
+        Score: {score} · Misses: {misses}/{MAX_MISSES} · Best: {bestTime === null ? "-" : `${bestTime} ms`}
+      </p>
+    </>
   );
 }
 
