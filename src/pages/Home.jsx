@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import "./Home.css";
-import LogoImg from "../assets/logo.png";
+import LogoImg from "../assets/logo.webp";
 
 function Home() {
   return (
