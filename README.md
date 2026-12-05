@@ -2,6 +2,9 @@
 
 A reaction time tester built with React and Vite.
 
+The trap pictures are memes from the [Imgflip API](https://imgflip.com/api)
+(`GET https://api.imgflip.com/get_memes`, no key needed).
+
 ## Development
 
 ```bash

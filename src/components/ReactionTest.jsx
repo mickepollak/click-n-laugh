@@ -1,11 +1,27 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import pickRandom from "../utils/pickRandom";
+import "./ReactionTest.css";
+
+const MEMES_API_URL = "https://api.imgflip.com/get_memes";
 
 const CLICK_COLORS = ["green"];
 const TRAP_COLORS = ["red"];
 const TRAP_CHANCE = 0.3;
 const TRAP_TIME_MS = 1000;
 const MAX_MISSES = 5;
+
+function fetchMemeUrls() {
+  return fetch(MEMES_API_URL)
+    .then((response) => response.json())
+    .then((data) => data.data.memes.map((meme) => meme.url));
+}
+
+function preloadImage(url) {
+  if (url) {
+    const image = new Image();
+    image.src = url;
+  }
+}
 
 function loadBestTime() {
   const saved = localStorage.getItem("bestTime");
@@ -16,12 +32,20 @@ function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, clickTimeMs = 1000
   const [state, setState] = useState("idle");
   const [result, setResult] = useState(null);
   const [color, setColor] = useState(null);
+  const [picture, setPicture] = useState(null);
+  const [trapPictures, setTrapPictures] = useState([]);
   const [score, setScore] = useState(0);
   const [misses, setMisses] = useState(0);
   const [bestTime, setBestTime] = useState(loadBestTime());
 
   const startTime = useRef(null);
   const timeout = useRef(null);
+
+  useEffect(() => {
+    fetchMemeUrls()
+      .then((urls) => setTrapPictures(urls))
+      .catch(() => console.log("Could not load memes. Traps will be plain red."));
+  }, []);
 
   function addPoint(message) {
     setScore(score + 1);
@@ -42,9 +66,10 @@ function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, clickTimeMs = 1000
     }
   }
 
-  function showTarget() {
+  function showTarget(trapPicture) {
     if (Math.random() < TRAP_CHANCE) {
       setColor(pickRandom(TRAP_COLORS));
+      setPicture(trapPicture);
       setState("trap");
       timeout.current = setTimeout(() => addPoint("You didn't click the trap!"), TRAP_TIME_MS);
     } else {
@@ -59,9 +84,12 @@ function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, clickTimeMs = 1000
     setState("waiting");
     setResult(null);
 
+    const trapPicture = pickRandom(trapPictures);
+    preloadImage(trapPicture);
+
     const delay = minDelayMs + Math.random() * (maxDelayMs - minDelayMs);
 
-    timeout.current = setTimeout(showTarget, delay);
+    timeout.current = setTimeout(() => showTarget(trapPicture), delay);
   }
 
   function handleClick() {
@@ -118,7 +146,8 @@ function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, clickTimeMs = 1000
         {state === "idle" && "Click to start"}
         {state === "waiting" && "Wait for green..."}
         {state === "click" && "CLICK NOW!"}
-        {state === "trap" && "DON'T CLICK!"}
+        {state === "trap" && picture && <img className="trap-picture" src={picture} alt="Don't click!" draggable={false} />}
+        {state === "trap" && !picture && "DON'T CLICK!"}
         {state === "done" && `${result} Click to retry.`}
         {state === "gameover" && `${result} Game over! Score: ${score}. Click to play again.`}
       </div>
