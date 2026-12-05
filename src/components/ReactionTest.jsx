@@ -4,7 +4,7 @@ import pickRandom from "../utils/pickRandom";
 const CLICK_COLORS = ["green"];
 const TRAP_COLORS = ["red"];
 const TRAP_CHANCE = 0.3;
-const TARGET_TIME_MS = 1000;
+const TRAP_TIME_MS = 1000;
 const MAX_MISSES = 5;
 
 function loadBestTime() {
@@ -12,7 +12,7 @@ function loadBestTime() {
   return saved === null ? null : Number(saved);
 }
 
-function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, onGameOver = () => {} }) {
+function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, clickTimeMs = 1000, onGameOver = () => {} }) {
   const [state, setState] = useState("idle");
   const [result, setResult] = useState(null);
   const [color, setColor] = useState(null);
@@ -46,12 +46,12 @@ function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, onGameOver = () =>
     if (Math.random() < TRAP_CHANCE) {
       setColor(pickRandom(TRAP_COLORS));
       setState("trap");
-      timeout.current = setTimeout(() => addPoint("You didn't click the trap!"), TARGET_TIME_MS);
+      timeout.current = setTimeout(() => addPoint("You didn't click the trap!"), TRAP_TIME_MS);
     } else {
       setColor(pickRandom(CLICK_COLORS));
       setState("click");
       startTime.current = performance.now();
-      timeout.current = setTimeout(() => addMiss("Too slow!"), TARGET_TIME_MS);
+      timeout.current = setTimeout(() => addMiss("Too slow!"), clickTimeMs);
     }
   }
 

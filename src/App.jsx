@@ -11,9 +11,9 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/levels" element={<Levels />} />
-          <Route path="/levels/easy" element={<ReactionTest />} />
-          <Route path="/levels/medium" element={<ReactionTest />} />
-          <Route path="/levels/hard" element={<ReactionTest />} />
+          <Route path="/levels/easy" element={<ReactionTest clickTimeMs={1500} />} />
+          <Route path="/levels/medium" element={<ReactionTest clickTimeMs={1000} />} />
+          <Route path="/levels/hard" element={<ReactionTest clickTimeMs={600} />} />
         </Routes>
         <BackButton></BackButton>
       </main>
