@@ -34,13 +34,23 @@ expert — just follow the steps and ask when you get stuck.
 
 | Part | Branch | Files you own | What it does |
 |------|--------|---------------|--------------|
-| 1 | `feat/game-core` | `src/components/ReactionTest.jsx`, `src/components/ReactionTest.css` | The click game and measuring the time |
-| 2 | `feat/results-stats` | `src/components/ResultsPanel.jsx`, `src/components/ResultsPanel.css`, `src/hooks/useStats.js` | Last / best / average results |
+| 1 | `feat/game-core` | `src/components/ReactionTest.jsx`, `src/components/ReactionTest.css`, `src/utils/pickRandom.js` | The click game: score, misses, game over |
+| 2 | `feat/results-stats` | `src/components/ResultsPanel.jsx`, `src/components/ResultsPanel.css`, `src/hooks/useStats.js` | Scoreboard: the final score of each game |
 | 3 | `feat/theme` | `src/index.css`, `src/App.css` | Dark theme, layout, responsive styling |
 | 4 | `feat/settings` | `src/components/Settings.jsx`, `src/components/Settings.css`, `src/hooks/useSettings.js` | Delay range and "reset stats" |
 
 The four GitHub Issues ("Part 1 – ..." etc.) contain the details for each part.
 Comment on your issue if anything is unclear.
+
+## How the game works
+
+- After a random wait, the box shows a **click target** (green) or a **trap** (red, 30% of the time).
+- **+1 point** for clicking green within 1 second, and **+1 point** for *not* clicking a trap for 1 second.
+- A **miss** is clicking too early, clicking a trap, or being too slow on green.
+  **5 misses = game over.** Misses never take points away.
+- The game shows its own live score, misses and best reaction time under the box.
+  The reaction time is just a fun side stat. It is **not** sent to the scoreboard.
+- The colours will be replaced with funny pictures later (the lists at the top of `ReactionTest.jsx`).
 
 ## The agreed interface
 
@@ -48,27 +58,31 @@ We all code against the same props, so the pieces fit together when we merge:
 
 ```jsx
 // App.jsx (integrator only)
-const [results, setResults] = useState([])
+const [scores, setScores] = useState([])
 const [settings, setSettings] = useState({ minDelayMs: 1000, maxDelayMs: 4000 })
 
 <ReactionTest
   minDelayMs={settings.minDelayMs}
   maxDelayMs={settings.maxDelayMs}
-  onResult={(timeMs) => setResults((r) => [...r, timeMs])}
+  onGameOver={(finalScore) => setScores((old) => [...old, finalScore])}
 />
 
-<ResultsPanel results={results} />
+<ResultsPanel scores={scores} />
 
 <Settings
   settings={settings}
   onSettingsChange={setSettings}
-  onReset={() => setResults([])}
+  onReset={() => setScores([])}
 />
 ```
 
-- `results` is an array of numbers (milliseconds).
-- `ReactionTest` calls `onResult(timeMs)` **once** after each successful click.
-  It does **not** call it for "Too early!".
+- `ReactionTest` calls `onGameOver(finalScore)` **once**, when a game ends.
+  `finalScore` is one number. Nothing is sent during a game.
+- `App.jsx` adds each `finalScore` to `scores`.
+- `ResultsPanel` receives `scores`: an array of numbers, oldest game first,
+  for example `[3, 7, 5]`.
+- The best reaction time is saved by the game in localStorage under `bestTime`.
+  Other parts do not need it.
 - Give new props sensible defaults (for example `minDelayMs = 1000`) so your
   component still works on its own.
 - Shared CSS class names: `.app`, `.reaction-tester`, `.results-panel`, `.settings`.
