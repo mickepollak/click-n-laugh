@@ -1,14 +1,18 @@
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router-dom";
 import "./BackButton.css";
 
-function BackButton(props) {
-  let navigate = useNavigate();
+function BackButton() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  if (location.pathname === "/") {
+    return null;
+  }
+
   return (
-    <>
-      <button className="cta" onClick={() => navigate(-1)}>
-        Go Back
-      </button>
-    </>
+    <button className="cta" onClick={() => navigate(-1)}>
+      Go Back
+    </button>
   );
 }
 
