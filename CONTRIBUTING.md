@@ -38,14 +38,17 @@ expert — just follow the steps and ask when you get stuck.
 | 2 | `feat/results-stats` | `src/components/ResultsPanel.jsx`, `src/components/ResultsPanel.css`, `src/hooks/useStats.js` | Scoreboard: the final score of each game |
 | 3 | `feat/theme` | `src/index.css`, `src/App.css` | Dark theme, layout, responsive styling |
 | 4 | `feat/settings` | `src/components/Settings.jsx`, `src/components/Settings.css`, `src/hooks/useSettings.js` | Delay range and "reset stats" |
+| 5 | `homePageWithRoutes` | `src/pages/*`, `src/components/BackButton.jsx`, `src/components/BackButton.css`, `src/components/LevelButton.jsx`, `src/assets/logo.webp` | Home page, level picker and moving between pages |
+| 6 | `feat/result-animation` | `src/components/ResultAnimation.jsx`, `src/components/ResultAnimation.css` | Animation (or picture) after each round: point or miss |
 
-The four GitHub Issues ("Part 1 – ..." etc.) contain the details for each part.
+The GitHub Issues ("Part 1 – ..." etc.) contain the details for each part.
 Comment on your issue if anything is unclear.
 
 ## How the game works
 
 - After a random wait, the box shows a **click target** (green) or a **trap** (red, 30% of the time).
-- **+1 point** for clicking green within 1 second, and **+1 point** for *not* clicking a trap for 1 second.
+- **+1 point** for clicking green within the level's time limit (easy 1.5 s, medium 1 s, hard 0.6 s),
+  and **+1 point** for *not* clicking a trap for 1 second.
 - A **miss** is clicking too early, clicking a trap, or being too slow on green.
   **5 misses = game over.** Misses never take points away.
 - The game shows its own live score, misses and best reaction time under the box.
@@ -64,6 +67,7 @@ const [settings, setSettings] = useState({ minDelayMs: 1000, maxDelayMs: 4000 })
 <ReactionTest
   minDelayMs={settings.minDelayMs}
   maxDelayMs={settings.maxDelayMs}
+  clickTimeMs={1000}
   onGameOver={(finalScore) => setScores((old) => [...old, finalScore])}
 />
 
@@ -81,6 +85,10 @@ const [settings, setSettings] = useState({ minDelayMs: 1000, maxDelayMs: 4000 })
 - `App.jsx` adds each `finalScore` to `scores`.
 - `ResultsPanel` receives `scores`: an array of numbers, oldest game first,
   for example `[3, 7, 5]`.
+- `clickTimeMs` is the time limit on green. `App.jsx` sets it per level route
+  (`/levels/easy` 1500, `/levels/medium` 1000, `/levels/hard` 600).
+- After each round, `ReactionTest` will show `<ResultAnimation outcome="point" />`
+  or `<ResultAnimation outcome="miss" />` (Part 6).
 - The best reaction time is saved by the game in localStorage under `bestTime`.
   Other parts do not need it.
 - Give new props sensible defaults (for example `minDelayMs = 1000`) so your
@@ -196,6 +204,6 @@ Never delete files to make a conflict "go away".
 
 ## Only the integrator does this
 
-- Edit `src/App.jsx` and wire the four parts together.
+- Edit `src/App.jsx` and wire all the parts together.
 - Merge PRs into `main`.
 - In an emergency, bypass branch protection. Otherwise, use a PR like everyone else.
