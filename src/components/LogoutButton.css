@@ -1,0 +1,29 @@
+.logout-button {
+  background: #e05252;
+  color: white;
+  border: none;
+  box-shadow: none;
+
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 100;
+
+  width: auto;
+  height: 44px;
+  min-height: 0;
+  margin-top: 0;
+  padding: 0 20px;
+  font-size: 18px;
+
+  transition: background-color 0.3s ease;
+}
+
+.logout-button:hover {
+  background: #c83d3d;
+  box-shadow: none;
+}
+
+.logout-button:active {
+  transform: scale(0.97);
+}

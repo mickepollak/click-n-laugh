@@ -38,7 +38,7 @@ expert — just follow the steps and ask when you get stuck.
 | 2 | `feat/results-stats` | `src/pages/Results.jsx`, `src/pages/Results.css` | Results page after game over: score, misses, best time |
 | 3 | `feat/theme` | `src/index.css`, `src/App.css` | Dark theme, layout, responsive styling |
 | 4 | `feat/settings` | `src/components/Settings.jsx`, `src/components/Settings.css`, `src/hooks/useSettings.js` | Delay range and "reset stats" |
-| 5 | `homePageWithRoutes` | `src/pages/Home.*`, `src/pages/Levels.*`, `src/components/BackButton.jsx`, `src/components/BackButton.css`, `src/components/LevelButton.jsx`, `src/assets/logo.webp` | Home page, level picker and moving between pages |
+| 5 | `homePageWithRoutes` | `src/pages/Home.*`, `src/pages/Levels.*`, `src/pages/Login.*`, `src/pages/Register.*`, `src/components/LogoutButton.*`, `src/components/BackButton.jsx`, `src/components/BackButton.css`, `src/components/LevelButton.jsx`, `src/assets/logo.webp` | Home page, level picker, login/register and moving between pages |
 | 6 | `feat/result-animation` | `src/components/ResultAnimation.*`, `src/components/CoolEmoji.*`, `src/components/LaughingEmoji.*`, `src/utils/quotes.js` | Emoji, funny quote and shake/pop after each round |
 
 The GitHub Issues ("Part 1 – ..." etc.) contain the details for each part.
@@ -80,6 +80,9 @@ function GameRoute({ clickTimeMs }) {
 
 - `ReactionTest` calls `onGameOver(score, misses, bestTime)` **once**: when the player
   clicks the "Game over!" box. Nothing is sent during a game.
+- You must be logged in to play. `ProtectedRoute` in `App.jsx` sends logged-out players
+  to `/login`. Accounts are saved in this browser's localStorage (`users`) and the
+  logged-in player in `currentUser`. There is no server, so this is a demo login, not real security.
 - `Results` reads those three values from `location.state`. If someone opens
   `/results` directly (no game played), it sends them to `/levels`.
 - `clickTimeMs` is the time limit on green. `App.jsx` sets it per level route
