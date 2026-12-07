@@ -35,11 +35,11 @@ expert — just follow the steps and ask when you get stuck.
 | Part | Branch | Files you own | What it does |
 |------|--------|---------------|--------------|
 | 1 | `feat/game-core` | `src/components/ReactionTest.jsx`, `src/components/ReactionTest.css`, `src/utils/pickRandom.js` | The click game: score, misses, game over |
-| 2 | `feat/results-stats` | `src/components/ResultsPanel.jsx`, `src/components/ResultsPanel.css`, `src/hooks/useStats.js` | Scoreboard: the final score of each game |
+| 2 | `feat/results-stats` | `src/pages/Results.jsx`, `src/pages/Results.css` | Results page after game over: score, misses, best time |
 | 3 | `feat/theme` | `src/index.css`, `src/App.css` | Dark theme, layout, responsive styling |
 | 4 | `feat/settings` | `src/components/Settings.jsx`, `src/components/Settings.css`, `src/hooks/useSettings.js` | Delay range and "reset stats" |
-| 5 | `homePageWithRoutes` | `src/pages/*`, `src/components/BackButton.jsx`, `src/components/BackButton.css`, `src/components/LevelButton.jsx`, `src/assets/logo.webp` | Home page, level picker and moving between pages |
-| 6 | `feat/result-animation` | `src/components/ResultAnimation.jsx`, `src/components/ResultAnimation.css` | Animation (or picture) after each round: point or miss |
+| 5 | `homePageWithRoutes` | `src/pages/Home.*`, `src/pages/Levels.*`, `src/components/BackButton.jsx`, `src/components/BackButton.css`, `src/components/LevelButton.jsx`, `src/assets/logo.webp` | Home page, level picker and moving between pages |
+| 6 | `feat/result-animation` | `src/components/ResultAnimation.*`, `src/components/CoolEmoji.*`, `src/components/LaughingEmoji.*`, `src/utils/quotes.js` | Emoji, funny quote and shake/pop after each round |
 
 The GitHub Issues ("Part 1 – ..." etc.) contain the details for each part.
 Comment on your issue if anything is unclear.
@@ -52,50 +52,47 @@ Comment on your issue if anything is unclear.
   and **+1 point** for *not* clicking a trap for 1 second.
 - A **miss** is clicking too early, clicking a trap, or being too slow on green.
   **5 misses = game over.** Misses never take points away.
+- After each round the box shows a cool emoji (point) or a laughing emoji (miss),
+  what happened, and a random funny quote.
+- After the 5th miss the box says "Game over!". Clicking it opens the **results page**
+  (`/results`) with the final score, misses and best reaction time.
 - The game shows its own live score, misses and best reaction time under the box.
-  The reaction time is just a fun side stat. It is **not** sent to the scoreboard.
 - The memes are fetched once when the game loads (`fetchMemeUrls` in `ReactionTest.jsx`), and
   `pickRandom` picks one for each round. It is preloaded during the wait, so it shows instantly.
 
-## The agreed interface
-
-We all code against the same props, so the pieces fit together when we merge:
+## How the parts connect
 
 ```jsx
 // App.jsx (integrator only)
-const [scores, setScores] = useState([])
-const [settings, setSettings] = useState({ minDelayMs: 1000, maxDelayMs: 4000 })
+function GameRoute({ clickTimeMs }) {
+  const navigate = useNavigate();
 
-<ReactionTest
-  minDelayMs={settings.minDelayMs}
-  maxDelayMs={settings.maxDelayMs}
-  clickTimeMs={1000}
-  onGameOver={(finalScore) => setScores((old) => [...old, finalScore])}
-/>
+  function handleGameOver(score, misses, bestTime) {
+    navigate("/results", { state: { score, misses, bestTime } });
+  }
 
-<ResultsPanel scores={scores} />
+  return <ReactionTest clickTimeMs={clickTimeMs} onGameOver={handleGameOver} />;
+}
 
-<Settings
-  settings={settings}
-  onSettingsChange={setSettings}
-  onReset={() => setScores([])}
-/>
+<Route path="/levels/medium" element={<GameRoute clickTimeMs={1000} />} />
+<Route path="/results" element={<Results />} />
 ```
 
-- `ReactionTest` calls `onGameOver(finalScore)` **once**, when a game ends.
-  `finalScore` is one number. Nothing is sent during a game.
-- `App.jsx` adds each `finalScore` to `scores`.
-- `ResultsPanel` receives `scores`: an array of numbers, oldest game first,
-  for example `[3, 7, 5]`.
+- `ReactionTest` calls `onGameOver(score, misses, bestTime)` **once**: when the player
+  clicks the "Game over!" box. Nothing is sent during a game.
+- `Results` reads those three values from `location.state`. If someone opens
+  `/results` directly (no game played), it sends them to `/levels`.
 - `clickTimeMs` is the time limit on green. `App.jsx` sets it per level route
   (`/levels/easy` 1500, `/levels/medium` 1000, `/levels/hard` 600).
-- After each round, `ReactionTest` will show `<ResultAnimation outcome="point" />`
-  or `<ResultAnimation outcome="miss" />` (Part 6).
+- `ReactionTest` also accepts `minDelayMs` and `maxDelayMs` (the random wait,
+  default 1000 to 4000). A settings page (Part 4) could set these later.
+- After each round, `ReactionTest` shows
+  `<ResultAnimation outcome="point" | "miss" message={...} quote={...} hint={...} />`.
+  The quote is picked with `pickRandom` from the lists in `src/utils/quotes.js`.
 - The best reaction time is saved by the game in localStorage under `bestTime`.
-  Other parts do not need it.
 - Give new props sensible defaults (for example `minDelayMs = 1000`) so your
   component still works on its own.
-- Shared CSS class names: `.app`, `.reaction-tester`, `.results-panel`, `.settings`.
+- Shared CSS class names: `.app`, `.reaction-tester`, `.result-animation`, `.results-container`.
 
 ## Daily workflow
 
