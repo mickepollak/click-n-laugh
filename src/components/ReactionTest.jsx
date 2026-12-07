@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from "react";
 import pickRandom from "../utils/pickRandom";
 import "./ReactionTest.css";
@@ -28,7 +29,12 @@ function loadBestTime() {
   return saved === null ? null : Number(saved);
 }
 
-function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, clickTimeMs = 1000, onGameOver = () => {} }) {
+function ReactionTest({
+  minDelayMs = 1000,
+  maxDelayMs = 4000,
+  clickTimeMs = 1000,
+  onGameOver = () => {}
+}) {
   const [state, setState] = useState("idle");
   const [result, setResult] = useState(null);
   const [color, setColor] = useState(null);
@@ -45,10 +51,12 @@ function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, clickTimeMs = 1000
     fetchMemeUrls()
       .then((urls) => setTrapPictures(urls))
       .catch(() => console.log("Could not load memes. Traps will be plain red."));
+
+    return () => clearTimeout(timeout.current);
   }, []);
 
   function addPoint(message) {
-    setScore(score + 1);
+    setScore((previousScore) => previousScore + 1);
     setState("done");
     setResult(message);
   }
@@ -60,7 +68,7 @@ function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, clickTimeMs = 1000
 
     if (newMisses >= MAX_MISSES) {
       setState("gameover");
-      onGameOver(score);
+      onGameOver(score, newMisses, bestTime);
     } else {
       setState("done");
     }
@@ -71,12 +79,20 @@ function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, clickTimeMs = 1000
       setColor(pickRandom(TRAP_COLORS));
       setPicture(trapPicture);
       setState("trap");
-      timeout.current = setTimeout(() => addPoint("You didn't click the trap!"), TRAP_TIME_MS);
+
+      timeout.current = setTimeout(
+        () => addPoint("You didn't click the trap!"),
+        TRAP_TIME_MS
+      );
     } else {
       setColor(pickRandom(CLICK_COLORS));
       setState("click");
       startTime.current = performance.now();
-      timeout.current = setTimeout(() => addMiss("Too slow!"), clickTimeMs);
+
+      timeout.current = setTimeout(
+        () => addMiss("Too slow!"),
+        clickTimeMs
+      );
     }
   }
 
@@ -87,9 +103,13 @@ function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, clickTimeMs = 1000
     const trapPicture = pickRandom(trapPictures);
     preloadImage(trapPicture);
 
-    const delay = minDelayMs + Math.random() * (maxDelayMs - minDelayMs);
+    const delay =
+      minDelayMs + Math.random() * (maxDelayMs - minDelayMs);
 
-    timeout.current = setTimeout(() => showTarget(trapPicture), delay);
+    timeout.current = setTimeout(
+      () => showTarget(trapPicture),
+      delay
+    );
   }
 
   function handleClick() {
@@ -107,6 +127,7 @@ function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, clickTimeMs = 1000
 
     } else if (state === "click") {
       clearTimeout(timeout.current);
+
       const reactionTime = Math.round(
         performance.now() - startTime.current
       );
@@ -136,24 +157,38 @@ function ReactionTest({ minDelayMs = 1000, maxDelayMs = 4000, clickTimeMs = 1000
 
   return (
     <>
-      <div className="reaction-tester"
+      <div
+        className="reaction-tester"
         onClick={handleClick}
         style={{
           background: background[state],
-          color: "white",
+          color: "white"
         }}
       >
         {state === "idle" && "Click to start"}
         {state === "waiting" && "Wait for green..."}
         {state === "click" && "CLICK NOW!"}
-        {state === "trap" && picture && <img className="trap-picture" src={picture} alt="Don't click!" draggable={false} />}
+
+        {state === "trap" && picture && (
+          <img
+            className="trap-picture"
+            src={picture}
+            alt="Don't click!"
+            draggable={false}
+          />
+        )}
+
         {state === "trap" && !picture && "DON'T CLICK!"}
+
         {state === "done" && `${result} Click to retry.`}
-        {state === "gameover" && `${result} Game over! Score: ${score}. Click to play again.`}
+
+        {state === "gameover" &&
+          `${result} Game over! Score: ${score}.`}
       </div>
 
       <p>
-        Score: {score} · Misses: {misses}/{MAX_MISSES} · Best: {bestTime === null ? "-" : `${bestTime} ms`}
+        Score: {score} · Misses: {misses}/{MAX_MISSES} · Best:{" "}
+        {bestTime === null ? "-" : `${bestTime} ms`}
       </p>
     </>
   );

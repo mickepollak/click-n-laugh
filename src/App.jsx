@@ -1,8 +1,31 @@
+
+import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import ReactionTest from "./components/ReactionTest";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Levels from "./pages/Levels";
 import Home from "./pages/Home";
 import BackButton from "./components/BackButton";
+import Results from "./pages/Results";
+
+function GameRoute({ clickTimeMs }) {
+  const navigate = useNavigate();
+
+  function handleGameOver(score, misses, bestTime) {
+    navigate("/results", {
+      state: {
+        score,
+        misses,
+        bestTime
+      }
+    });
+  }
+
+  return (
+    <ReactionTest
+      clickTimeMs={clickTimeMs}
+      onGameOver={handleGameOver}
+    />
+  );
+}
 
 function App() {
   return (
@@ -11,11 +34,26 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/levels" element={<Levels />} />
-          <Route path="/levels/easy" element={<ReactionTest clickTimeMs={1500} />} />
-          <Route path="/levels/medium" element={<ReactionTest clickTimeMs={1000} />} />
-          <Route path="/levels/hard" element={<ReactionTest clickTimeMs={600} />} />
+
+          <Route
+            path="/levels/easy"
+            element={<GameRoute clickTimeMs={1500} />}
+          />
+
+          <Route
+            path="/levels/medium"
+            element={<GameRoute clickTimeMs={1000} />}
+          />
+
+          <Route
+            path="/levels/hard"
+            element={<GameRoute clickTimeMs={600} />}
+          />
+
+          <Route path="/results" element={<Results />} />
         </Routes>
-        <BackButton></BackButton>
+
+        <BackButton />
       </main>
     </BrowserRouter>
   );
