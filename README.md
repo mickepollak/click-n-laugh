@@ -2,6 +2,8 @@
 
 A reaction time tester built with React and Vite.
 
+Play it at **https://mikul.dev/click-n-laugh/**.
+
 The trap pictures are memes from the [Imgflip API](https://imgflip.com/api)
 (`GET https://api.imgflip.com/get_memes`, no key needed).
 

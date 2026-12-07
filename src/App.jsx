@@ -57,7 +57,7 @@ function App() {
   }
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <main className="app">
         {currentUser && <LogoutButton onLogout={handleLogout} />}
 
