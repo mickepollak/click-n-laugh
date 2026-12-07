@@ -51,10 +51,10 @@ Comment on your issue if anything is unclear.
 - **+1 point** for clicking green within the level's time limit (easy 1.5 s, medium 1 s, hard 0.6 s),
   and **+1 point** for *not* clicking a trap for 1 second.
 - A **miss** is clicking too early, clicking a trap, or being too slow on green.
-  **5 misses = game over.** Misses never take points away.
+  **3 misses = game over** (`MAX_MISSES` in `ReactionTest.jsx`). Misses never take points away.
 - After each round the box shows a cool emoji (point) or a laughing emoji (miss),
   what happened, and a random funny quote.
-- After the 5th miss the box says "Game over!". Clicking it opens the **results page**
+- After the 3rd miss the box says "Game over!". Clicking it opens the **results page**
   (`/results`) with the final score, misses and best reaction time.
 - The game shows its own live score, misses and best reaction time under the box.
 - The memes are fetched once when the game loads (`fetchMemeUrls` in `ReactionTest.jsx`), and

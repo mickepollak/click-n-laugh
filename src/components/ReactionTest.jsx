@@ -10,7 +10,7 @@ const CLICK_COLORS = ["green"];
 const TRAP_COLORS = ["red"];
 const TRAP_CHANCE = 0.3;
 const TRAP_TIME_MS = 1000;
-const MAX_MISSES = 5;
+export const MAX_MISSES = 3;
 
 function fetchMemeUrls() {
   return fetch(MEMES_API_URL)

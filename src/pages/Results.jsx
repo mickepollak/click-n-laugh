@@ -1,4 +1,5 @@
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { MAX_MISSES } from "../components/ReactionTest";
 import "./Results.css";
 
 function Results() {
@@ -24,7 +25,7 @@ function Results() {
 
         <div className="result-card">
           <p>Total Misses</p>
-          <h3>{misses}/5</h3>
+          <h3>{misses}/{MAX_MISSES}</h3>
         </div>
 
         <div className="result-card best-card">
