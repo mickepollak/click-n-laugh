@@ -1,16 +1,15 @@
-
-import { useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import "./Results.css";
 
 function Results() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const {
-    score = 0,
-    misses = 5,
-    bestTime = null
-  } = location.state || {};
+  if (!location.state) {
+    return <Navigate to="/levels" replace />;
+  }
+
+  const { score, misses, bestTime } = location.state;
 
   return (
     <div className="results-container">

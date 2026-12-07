@@ -1,6 +1,7 @@
-
 import { useState, useRef, useEffect } from "react";
 import pickRandom from "../utils/pickRandom";
+import { POINT_QUOTES, EARLY_QUOTES, SLOW_QUOTES } from "../utils/quotes";
+import ResultAnimation from "./ResultAnimation";
 import "./ReactionTest.css";
 
 const MEMES_API_URL = "https://api.imgflip.com/get_memes";
@@ -37,6 +38,8 @@ function ReactionTest({
 }) {
   const [state, setState] = useState("idle");
   const [result, setResult] = useState(null);
+  const [outcome, setOutcome] = useState(null);
+  const [quote, setQuote] = useState(null);
   const [color, setColor] = useState(null);
   const [picture, setPicture] = useState(null);
   const [trapPictures, setTrapPictures] = useState([]);
@@ -59,16 +62,19 @@ function ReactionTest({
     setScore((previousScore) => previousScore + 1);
     setState("done");
     setResult(message);
+    setOutcome("point");
+    setQuote(pickRandom(POINT_QUOTES));
   }
 
-  function addMiss(message) {
+  function addMiss(message, quotes) {
     const newMisses = misses + 1;
     setMisses(newMisses);
     setResult(message);
+    setOutcome("miss");
+    setQuote(pickRandom(quotes));
 
     if (newMisses >= MAX_MISSES) {
       setState("gameover");
-      onGameOver(score, newMisses, bestTime);
     } else {
       setState("done");
     }
@@ -90,7 +96,7 @@ function ReactionTest({
       startTime.current = performance.now();
 
       timeout.current = setTimeout(
-        () => addMiss("Too slow!"),
+        () => addMiss("Too slow!", SLOW_QUOTES),
         clickTimeMs
       );
     }
@@ -117,13 +123,11 @@ function ReactionTest({
       startRound();
 
     } else if (state === "gameover") {
-      setScore(0);
-      setMisses(0);
-      startRound();
+      onGameOver(score, misses, bestTime);
 
     } else if (state === "waiting") {
       clearTimeout(timeout.current);
-      addMiss("Too early!");
+      addMiss("Too early!", EARLY_QUOTES);
 
     } else if (state === "click") {
       clearTimeout(timeout.current);
@@ -142,7 +146,7 @@ function ReactionTest({
 
     } else if (state === "trap") {
       clearTimeout(timeout.current);
-      addMiss("You clicked the trap!");
+      addMiss("You clicked the trap!", EARLY_QUOTES);
     }
   }
 
@@ -180,10 +184,23 @@ function ReactionTest({
 
         {state === "trap" && !picture && "DON'T CLICK!"}
 
-        {state === "done" && `${result} Click to retry.`}
+        {state === "done" && (
+          <ResultAnimation
+            outcome={outcome}
+            message={result}
+            quote={quote}
+            hint="Click to continue"
+          />
+        )}
 
-        {state === "gameover" &&
-          `${result} Game over! Score: ${score}.`}
+        {state === "gameover" && (
+          <ResultAnimation
+            outcome="miss"
+            message={`${result} Game over!`}
+            quote={quote}
+            hint={`Score: ${score}. Click to see results.`}
+          />
+        )}
       </div>
 
       <p>
