@@ -7,7 +7,9 @@ function BackButton() {
 
   if (
     location.pathname === "/" ||
-    location.pathname === "/results"
+    location.pathname === "/results" ||
+    location.pathname === "/login" ||
+    location.pathname === "/register"
   ) {
     return null;
   }
